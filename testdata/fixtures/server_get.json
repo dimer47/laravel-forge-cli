@@ -1,0 +1,21 @@
+{
+  "data": {
+    "id": "768034",
+    "type": "servers",
+    "attributes": {
+      "name": "id-synergy",
+      "ip_address": "194.164.56.13",
+      "php_version": "php83",
+      "php_cli_version": "php84",
+      "ubuntu_version": "22.04",
+      "provider": "custom",
+      "region": "VPS",
+      "size": "1GB",
+      "database_type": "mysql8",
+      "ssh_port": 22,
+      "is_ready": true,
+      "connection_status": "successful",
+      "created_at": "2024-03-10T17:53:05.000000Z"
+    }
+  }
+}

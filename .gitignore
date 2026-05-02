@@ -1,0 +1,17 @@
+# Binary
+forge-cli
+dist/
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Go
+vendor/
+
+# Playwright MCP
+.playwright-mcp/

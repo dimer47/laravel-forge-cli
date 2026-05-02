@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "id": "74177",
+      "type": "backgroundProcesses",
+      "attributes": {
+        "command": "php artisan queue:work",
+        "user": "forge",
+        "status": "installed",
+        "processes": 3,
+        "created_at": "2024-05-20T12:30:09.000000Z"
+      }
+    }
+  ]
+}
