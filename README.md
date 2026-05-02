@@ -31,34 +31,34 @@ Or with a single command:
 **macOS (Apple Silicon — M1/M2/M3/M4):**
 
 ```bash
-curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/forge-cli_darwin_arm64.tar.gz | tar xz
+curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/laravel-forge-cli_darwin_arm64.tar.gz | tar xz
 sudo mv forge-cli /usr/local/bin/
 ```
 
 **macOS (Intel):**
 
 ```bash
-curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/forge-cli_darwin_amd64.tar.gz | tar xz
+curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/laravel-forge-cli_darwin_amd64.tar.gz | tar xz
 sudo mv forge-cli /usr/local/bin/
 ```
 
 **Linux (amd64):**
 
 ```bash
-curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/forge-cli_linux_amd64.tar.gz | tar xz
+curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/laravel-forge-cli_linux_amd64.tar.gz | tar xz
 sudo mv forge-cli /usr/local/bin/
 ```
 
 **Linux (arm64 — Raspberry Pi, etc.):**
 
 ```bash
-curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/forge-cli_linux_arm64.tar.gz | tar xz
+curl -sL https://github.com/dimer47/laravel-forge-cli/releases/latest/download/laravel-forge-cli_linux_arm64.tar.gz | tar xz
 sudo mv forge-cli /usr/local/bin/
 ```
 
 **Windows:**
 
-Download `forge-cli_windows_amd64.zip` from the [Releases](https://github.com/dimer47/laravel-forge-cli/releases/latest) page, extract and add the folder to your `PATH`.
+Download `laravel-forge-cli_windows_amd64.zip` from the [Releases](https://github.com/dimer47/laravel-forge-cli/releases/latest) page, extract and add the folder to your `PATH`.
 
 ### Method 2: From source (requires Go 1.25+)
 

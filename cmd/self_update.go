@@ -57,7 +57,7 @@ func newSelfUpdateCmd() *cobra.Command {
 			}
 			dlURL := fmt.Sprintf(
 				"https://github.com/%s/%s/releases/latest/download/%s_%s_%s.%s",
-				selfUpdateOwner, selfUpdateRepo, selfUpdateBinary, goos, goarch, ext,
+				selfUpdateOwner, selfUpdateRepo, selfUpdateRepo, goos, goarch, ext,
 			)
 
 			fmt.Printf("Téléchargement depuis %s...\n", dlURL)
