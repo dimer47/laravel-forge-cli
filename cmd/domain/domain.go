@@ -501,7 +501,7 @@ func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *
 			}
 
 			org := opts.GetOrganization()
-			apiPath := fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%s/certificate", org, *serverID, *siteID, args[0])
+			apiPath := fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%s/certificates", org, *serverID, *siteID, args[0])
 
 			payload := map[string]interface{}{
 				"type": certType,
@@ -539,9 +539,9 @@ func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *
 
 func newCertificateRemoveCmd(opts *DomainOptions, serverID *int, siteID *int) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "remove <domainId>",
-		Short: "Remove the certificate for a domain",
-		Args:  cobra.ExactArgs(1),
+		Use:   "remove <domainId> <certificateId>",
+		Short: "Remove a certificate for a domain",
+		Args:  cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := opts.GetClient()
 			if err != nil {
@@ -549,12 +549,12 @@ func newCertificateRemoveCmd(opts *DomainOptions, serverID *int, siteID *int) *c
 			}
 
 			org := opts.GetOrganization()
-			_, err = client.Delete(fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%s/certificate", org, *serverID, *siteID, args[0]))
+			_, err = client.Delete(fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%s/certificates/%s", org, *serverID, *siteID, args[0], args[1]))
 			if err != nil {
 				return err
 			}
 
-			fmt.Fprintf(os.Stderr, "Certificate for domain %s removed successfully.\n", args[0])
+			fmt.Fprintf(os.Stderr, "Certificate %s for domain %s removed successfully.\n", args[1], args[0])
 			return nil
 		},
 	}
@@ -568,9 +568,9 @@ func newCertificateRemoveCmd(opts *DomainOptions, serverID *int, siteID *int) *c
 
 func newCertificateActivateCmd(opts *DomainOptions, serverID *int, siteID *int) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "activate <domainId>",
-		Short: "Activate the certificate for a domain",
-		Args:  cobra.ExactArgs(1),
+		Use:   "activate <domainId> <certificateId>",
+		Short: "Activate a certificate for a domain",
+		Args:  cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := opts.GetClient()
 			if err != nil {
@@ -578,7 +578,7 @@ func newCertificateActivateCmd(opts *DomainOptions, serverID *int, siteID *int) 
 			}
 
 			org := opts.GetOrganization()
-			path := fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%s/certificate/actions", org, *serverID, *siteID, args[0])
+			path := fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%s/certificates/%s/actions", org, *serverID, *siteID, args[0], args[1])
 
 			payload := map[string]string{"action": "activate"}
 			_, err = client.DoJSON("POST", path, payload)
@@ -586,7 +586,7 @@ func newCertificateActivateCmd(opts *DomainOptions, serverID *int, siteID *int) 
 				return err
 			}
 
-			fmt.Fprintf(os.Stderr, "Certificate for domain %s activation initiated successfully.\n", args[0])
+			fmt.Fprintf(os.Stderr, "Certificate %s for domain %s activation initiated successfully.\n", args[1], args[0])
 			return nil
 		},
 	}

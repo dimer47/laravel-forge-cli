@@ -392,36 +392,40 @@ func runMcpServer() error {
 		serverId := getIntParam(r, "serverId", 0)
 		siteId := getIntParam(r, "siteId", 0)
 		domainId := getIntParam(r, "domainId", 0)
-		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificate", org, serverId, siteId, domainId),
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificates", org, serverId, siteId, domainId),
 			map[string]interface{}{"type": getParam(r, "type", "letsencrypt")}
 	}))
 
 	s.AddTool(mcp.NewTool("certificate-remove",
-		mcp.WithDescription("Supprime le certificat d'un domaine."),
+		mcp.WithDescription("Supprime un certificat d'un domaine."),
 		mcp.WithString("organization", mcp.Description("ID de l'organisation")),
 		mcp.WithNumber("serverId", mcp.Required(), mcp.Description("ID du serveur")),
 		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
 		mcp.WithNumber("domainId", mcp.Required(), mcp.Description("ID du domaine")),
+		mcp.WithNumber("certificateId", mcp.Required(), mcp.Description("ID du certificat")),
 	), makeHandler("DELETE", func(r mcp.CallToolRequest) (string, interface{}) {
 		org := getParam(r, "organization", resolveOrganization())
 		serverId := getIntParam(r, "serverId", 0)
 		siteId := getIntParam(r, "siteId", 0)
 		domainId := getIntParam(r, "domainId", 0)
-		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificate", org, serverId, siteId, domainId), nil
+		certificateId := getIntParam(r, "certificateId", 0)
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificates/%d", org, serverId, siteId, domainId, certificateId), nil
 	}))
 
 	s.AddTool(mcp.NewTool("certificate-activate",
-		mcp.WithDescription("Active le certificat d'un domaine."),
+		mcp.WithDescription("Active un certificat d'un domaine."),
 		mcp.WithString("organization", mcp.Description("ID de l'organisation")),
 		mcp.WithNumber("serverId", mcp.Required(), mcp.Description("ID du serveur")),
 		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
 		mcp.WithNumber("domainId", mcp.Required(), mcp.Description("ID du domaine")),
+		mcp.WithNumber("certificateId", mcp.Required(), mcp.Description("ID du certificat")),
 	), makeHandler("POST", func(r mcp.CallToolRequest) (string, interface{}) {
 		org := getParam(r, "organization", resolveOrganization())
 		serverId := getIntParam(r, "serverId", 0)
 		siteId := getIntParam(r, "siteId", 0)
 		domainId := getIntParam(r, "domainId", 0)
-		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificate/actions", org, serverId, siteId, domainId),
+		certificateId := getIntParam(r, "certificateId", 0)
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificates/%d/actions", org, serverId, siteId, domainId, certificateId),
 			map[string]interface{}{"action": "activate"}
 	}))
 
