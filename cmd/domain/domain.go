@@ -489,6 +489,8 @@ func newCertificateGetCmd(opts *DomainOptions, serverID *int, siteID *int) *cobr
 
 func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *cobra.Command {
 	var certType string
+	var verificationMethod string
+	var keyType string
 
 	cmd := &cobra.Command{
 		Use:   "install <domainId>",
@@ -505,6 +507,12 @@ func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *
 
 			payload := map[string]interface{}{
 				"type": certType,
+			}
+			if certType == "letsencrypt" {
+				payload["letsencrypt"] = map[string]interface{}{
+					"verification_method": verificationMethod,
+					"key_type":            keyType,
+				}
 			}
 
 			data, err := json.Marshal(payload)
@@ -528,6 +536,8 @@ func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *
 	}
 
 	cmd.Flags().StringVar(&certType, "type", "", "Certificate type (e.g. letsencrypt)")
+	cmd.Flags().StringVar(&verificationMethod, "verification-method", "http-01", "Verification method for Let's Encrypt (http-01 or dns-01)")
+	cmd.Flags().StringVar(&keyType, "key-type", "ecdsa", "Key type for Let's Encrypt (ecdsa or rsa)")
 	_ = cmd.MarkFlagRequired("type")
 
 	return cmd

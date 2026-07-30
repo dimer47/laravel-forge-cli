@@ -387,13 +387,22 @@ func runMcpServer() error {
 		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
 		mcp.WithNumber("domainId", mcp.Required(), mcp.Description("ID du domaine")),
 		mcp.WithString("type", mcp.Description("Type de certificat (defaut: letsencrypt)")),
+		mcp.WithString("verificationMethod", mcp.Description("Methode de verification Let's Encrypt: http-01 ou dns-01 (defaut: http-01)")),
+		mcp.WithString("keyType", mcp.Description("Type de cle: ecdsa ou rsa (defaut: ecdsa)")),
 	), makeHandler("POST", func(r mcp.CallToolRequest) (string, interface{}) {
 		org := getParam(r, "organization", resolveOrganization())
 		serverId := getIntParam(r, "serverId", 0)
 		siteId := getIntParam(r, "siteId", 0)
 		domainId := getIntParam(r, "domainId", 0)
-		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificates", org, serverId, siteId, domainId),
-			map[string]interface{}{"type": getParam(r, "type", "letsencrypt")}
+		certType := getParam(r, "type", "letsencrypt")
+		payload := map[string]interface{}{"type": certType}
+		if certType == "letsencrypt" {
+			payload["letsencrypt"] = map[string]interface{}{
+				"verification_method": getParam(r, "verificationMethod", "http-01"),
+				"key_type":            getParam(r, "keyType", "ecdsa"),
+			}
+		}
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificates", org, serverId, siteId, domainId), payload
 	}))
 
 	s.AddTool(mcp.NewTool("certificate-remove",
@@ -940,6 +949,90 @@ func runMcpServer() error {
 		serverId := getIntParam(r, "serverId", 0)
 		jobId := getIntParam(r, "jobId", 0)
 		return fmt.Sprintf("/orgs/%s/servers/%d/scheduled-jobs/%d/output", org, serverId, jobId), nil
+	}))
+
+	// =====================================================================
+	// Scheduled Jobs (site-level)
+	// =====================================================================
+
+	s.AddTool(mcp.NewTool("cron-site-list",
+		mcp.WithDescription("Liste les taches planifiees d'un site."),
+		mcp.WithString("organization", mcp.Description("ID de l'organisation")),
+		mcp.WithNumber("serverId", mcp.Required(), mcp.Description("ID du serveur")),
+		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
+	), makeHandler("GET", func(r mcp.CallToolRequest) (string, interface{}) {
+		org := getParam(r, "organization", resolveOrganization())
+		serverId := getIntParam(r, "serverId", 0)
+		siteId := getIntParam(r, "siteId", 0)
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/scheduled-jobs", org, serverId, siteId), nil
+	}))
+
+	s.AddTool(mcp.NewTool("cron-site-get",
+		mcp.WithDescription("Obtient les details d'une tache planifiee d'un site."),
+		mcp.WithString("organization", mcp.Description("ID de l'organisation")),
+		mcp.WithNumber("serverId", mcp.Required(), mcp.Description("ID du serveur")),
+		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
+		mcp.WithNumber("jobId", mcp.Required(), mcp.Description("ID de la tache")),
+	), makeHandler("GET", func(r mcp.CallToolRequest) (string, interface{}) {
+		org := getParam(r, "organization", resolveOrganization())
+		serverId := getIntParam(r, "serverId", 0)
+		siteId := getIntParam(r, "siteId", 0)
+		jobId := getIntParam(r, "jobId", 0)
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/scheduled-jobs/%d", org, serverId, siteId, jobId), nil
+	}))
+
+	s.AddTool(mcp.NewTool("cron-site-create",
+		mcp.WithDescription("Cree une nouvelle tache planifiee pour un site."),
+		mcp.WithString("organization", mcp.Description("ID de l'organisation")),
+		mcp.WithNumber("serverId", mcp.Required(), mcp.Description("ID du serveur")),
+		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
+		mcp.WithString("command", mcp.Required(), mcp.Description("Commande a executer")),
+		mcp.WithString("frequency", mcp.Required(), mcp.Description("Frequence (minutely, hourly, daily, weekly, monthly, custom)")),
+		mcp.WithString("user", mcp.Description("Utilisateur systeme (defaut: forge)")),
+		mcp.WithString("cron", mcp.Description("Expression cron personnalisee (si frequency=custom)")),
+	), makeHandler("POST", func(r mcp.CallToolRequest) (string, interface{}) {
+		org := getParam(r, "organization", resolveOrganization())
+		serverId := getIntParam(r, "serverId", 0)
+		siteId := getIntParam(r, "siteId", 0)
+		body := map[string]interface{}{
+			"command":   r.GetString("command", ""),
+			"frequency": r.GetString("frequency", ""),
+		}
+		if v := getParam(r, "user", ""); v != "" {
+			body["user"] = v
+		}
+		if v := getParam(r, "cron", ""); v != "" {
+			body["cron"] = v
+		}
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/scheduled-jobs", org, serverId, siteId), body
+	}))
+
+	s.AddTool(mcp.NewTool("cron-site-delete",
+		mcp.WithDescription("Supprime une tache planifiee d'un site."),
+		mcp.WithString("organization", mcp.Description("ID de l'organisation")),
+		mcp.WithNumber("serverId", mcp.Required(), mcp.Description("ID du serveur")),
+		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
+		mcp.WithNumber("jobId", mcp.Required(), mcp.Description("ID de la tache")),
+	), makeHandler("DELETE", func(r mcp.CallToolRequest) (string, interface{}) {
+		org := getParam(r, "organization", resolveOrganization())
+		serverId := getIntParam(r, "serverId", 0)
+		siteId := getIntParam(r, "siteId", 0)
+		jobId := getIntParam(r, "jobId", 0)
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/scheduled-jobs/%d", org, serverId, siteId, jobId), nil
+	}))
+
+	s.AddTool(mcp.NewTool("cron-site-output",
+		mcp.WithDescription("Recupere la sortie d'une tache planifiee d'un site."),
+		mcp.WithString("organization", mcp.Description("ID de l'organisation")),
+		mcp.WithNumber("serverId", mcp.Required(), mcp.Description("ID du serveur")),
+		mcp.WithNumber("siteId", mcp.Required(), mcp.Description("ID du site")),
+		mcp.WithNumber("jobId", mcp.Required(), mcp.Description("ID de la tache")),
+	), makeHandler("GET", func(r mcp.CallToolRequest) (string, interface{}) {
+		org := getParam(r, "organization", resolveOrganization())
+		serverId := getIntParam(r, "serverId", 0)
+		siteId := getIntParam(r, "siteId", 0)
+		jobId := getIntParam(r, "jobId", 0)
+		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/scheduled-jobs/%d/output", org, serverId, siteId, jobId), nil
 	}))
 
 	// =====================================================================
