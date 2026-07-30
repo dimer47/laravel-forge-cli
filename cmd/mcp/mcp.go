@@ -389,6 +389,7 @@ func runMcpServer() error {
 		mcp.WithString("type", mcp.Description("Type de certificat (defaut: letsencrypt)")),
 		mcp.WithString("verificationMethod", mcp.Description("Methode de verification Let's Encrypt: http-01 ou dns-01 (defaut: http-01)")),
 		mcp.WithString("keyType", mcp.Description("Type de cle: ecdsa ou rsa (defaut: ecdsa)")),
+		mcp.WithString("preferredChain", mcp.Description("Chaine de certificat preferee (ex: 'ISRG Root X1')")),
 	), makeHandler("POST", func(r mcp.CallToolRequest) (string, interface{}) {
 		org := getParam(r, "organization", resolveOrganization())
 		serverId := getIntParam(r, "serverId", 0)
@@ -397,10 +398,14 @@ func runMcpServer() error {
 		certType := getParam(r, "type", "letsencrypt")
 		payload := map[string]interface{}{"type": certType}
 		if certType == "letsencrypt" {
-			payload["letsencrypt"] = map[string]interface{}{
+			le := map[string]interface{}{
 				"verification_method": getParam(r, "verificationMethod", "http-01"),
 				"key_type":            getParam(r, "keyType", "ecdsa"),
 			}
+			if v := getParam(r, "preferredChain", ""); v != "" {
+				le["preferred_chain"] = v
+			}
+			payload["letsencrypt"] = le
 		}
 		return fmt.Sprintf("/orgs/%s/servers/%d/sites/%d/domains/%d/certificates", org, serverId, siteId, domainId), payload
 	}))

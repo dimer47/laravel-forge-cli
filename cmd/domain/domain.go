@@ -491,6 +491,7 @@ func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *
 	var certType string
 	var verificationMethod string
 	var keyType string
+	var preferredChain string
 
 	cmd := &cobra.Command{
 		Use:   "install <domainId>",
@@ -509,10 +510,14 @@ func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *
 				"type": certType,
 			}
 			if certType == "letsencrypt" {
-				payload["letsencrypt"] = map[string]interface{}{
+				le := map[string]interface{}{
 					"verification_method": verificationMethod,
 					"key_type":            keyType,
 				}
+				if preferredChain != "" {
+					le["preferred_chain"] = preferredChain
+				}
+				payload["letsencrypt"] = le
 			}
 
 			data, err := json.Marshal(payload)
@@ -538,6 +543,7 @@ func newCertificateInstallCmd(opts *DomainOptions, serverID *int, siteID *int) *
 	cmd.Flags().StringVar(&certType, "type", "", "Certificate type (e.g. letsencrypt)")
 	cmd.Flags().StringVar(&verificationMethod, "verification-method", "http-01", "Verification method for Let's Encrypt (http-01 or dns-01)")
 	cmd.Flags().StringVar(&keyType, "key-type", "ecdsa", "Key type for Let's Encrypt (ecdsa or rsa)")
+	cmd.Flags().StringVar(&preferredChain, "preferred-chain", "", "Preferred certificate chain (e.g. 'ISRG Root X1')")
 	_ = cmd.MarkFlagRequired("type")
 
 	return cmd
